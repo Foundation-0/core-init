@@ -1,0 +1,7 @@
+name = "CoreInit"
+version = "0.1.0"
+defaultTargets = ["CoreInit"]
+
+[[lean_lib]]
+name = "CoreInit"
+moreLeanArgs = ["-DwarningAsError=true"]
