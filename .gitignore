@@ -1,0 +1,10 @@
+.lake/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+*.olean
+*.ilean
+*.trace
+*.c
+*.o
