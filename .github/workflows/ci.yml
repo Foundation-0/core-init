@@ -1,0 +1,63 @@
+name: CoreInit Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-and-r4-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Lean 4.36.0 (SHA-256 verified)
+        run: |
+          set -euo pipefail
+          LEAN_URL="https://github.com/leanprover/lean4/releases/download/v4.36.0/lean-4.36.0-linux.tar.zst"
+          LEAN_SHA256="2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+          mkdir -p "$HOME/.local/lean-4.36.0"
+          curl -fSL "$LEAN_URL" -o /tmp/lean-4.36.0.tar.zst
+          echo "${LEAN_SHA256}  /tmp/lean-4.36.0.tar.zst" | sha256sum -c -
+          tar --use-compress-program=unzstd -xf /tmp/lean-4.36.0.tar.zst -C "$HOME/.local/lean-4.36.0" --strip-components=1
+          echo "$HOME/.local/lean-4.36.0/bin" >> "$GITHUB_PATH"
+          "$HOME/.local/lean-4.36.0/bin/lean" --version
+
+      - name: Build CoreInit (-DwarningAsError=true), verify 234/234 literal [] axioms, and run leanchecker --fresh
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          set -euo pipefail
+          lake build
+          lake env lean CoreInit/PrintAxioms.lean > /tmp/core_init_axioms.txt
+          NON_EMPTY=$(grep -v "does not depend on any axioms" /tmp/core_init_axioms.txt || true)
+          if [ -n "$NON_EMPTY" ]; then
+            echo "ERROR: non-empty axiom lines detected:"
+            echo "$NON_EMPTY"
+            exit 1
+          fi
+          COUNT=$(grep -c "does not depend on any axioms" /tmp/core_init_axioms.txt)
+          echo "Verified literal [] axioms: ${COUNT}/234"
+          test "$COUNT" -eq 234
+          lake env leanchecker --fresh CoreInit
+
+      - name: Run 3x bit-exact R4 exact-Q witness & hygiene verifier
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          python3 -I -B verifications/verify_core_init.py > /tmp/ci_1.json
+          python3 -I -O -B verifications/verify_core_init.py > /tmp/ci_2.json
+          python3 -I -B -W error verifications/verify_core_init.py > /tmp/ci_3.json
+          cmp /tmp/ci_1.json /tmp/ci_2.json
+          cmp /tmp/ci_1.json /tmp/ci_3.json
+          cat /tmp/ci_1.json
