@@ -142,13 +142,17 @@ def check_exact_q_witnesses() -> dict:
     m2 = w1 * x1 * x1 + w2 * x2 * x2
     require(m0 * m2 - m1 * m1 == w1 * w2 * (x1 - x2) ** 2, "Hankel2 identity mismatch")
 
-    # 4. Quant: lattice shaping hierarchy, E8 2bpw MSE ratio, Sterbenz & Wishart drift
+    # 4. Quant: published lattice second-moment constants, high-rate model constant witness 929/1920 < 1/2, Sterbenz & Wishart drift
     g_e8_sq = Fraction(929, 12960) ** 2
     g_d4_sq = Fraction(169, 28800)
     g_z_sq = Fraction(1, 144)
-    require(g_e8_sq < g_d4_sq < g_z_sq, "Lattice shaping hierarchy failed")
-    e8_2bpw = Fraction(9, 16) * Fraction(929, 1080)
-    require(e8_2bpw == Fraction(929, 1920) and e8_2bpw < Fraction(1, 2), "E8 2bpw ratio failed")
+    require(g_e8_sq < g_d4_sq < g_z_sq, "Published lattice second-moment constant ordering failed")
+    e8_high_rate_constant_ratio = Fraction(9, 16) * Fraction(929, 1080)
+    require(
+        e8_high_rate_constant_ratio == Fraction(929, 1920)
+        and e8_high_rate_constant_ratio < Fraction(1, 2),
+        "High-rate model constant ratio 929/1920 < 1/2 failed",
+    )
 
     # Wishart R_drift at Pythagorean (11, 60, 61) across ridge scales
     c, s = 11, 60
@@ -168,7 +172,7 @@ def check_exact_q_witnesses() -> dict:
         "g_e8_sq": frac_str(g_e8_sq),
         "g_d4_sq": frac_str(g_d4_sq),
         "g_z_sq": frac_str(g_z_sq),
-        "e8_2bpw_mse_ratio": frac_str(e8_2bpw),
+        "e8_high_rate_constant_ratio": frac_str(e8_high_rate_constant_ratio),
         "wishart_r_drift_1_250": frac_str(r_drift_250),
         "wishart_r_drift_1_100": frac_str(r_drift_100),
         "wishart_r_drift_1_20": frac_str(r_drift_20),

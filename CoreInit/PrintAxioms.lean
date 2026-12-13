@@ -90,7 +90,7 @@ import CoreInit
 #print axioms CoreInit.d_pos_shift
 #print axioms CoreInit.d_self_zero
 #print axioms CoreInit.d_succ_succ
-#print axioms CoreInit.e8_2bpw_mse_ratio_lt_half
+#print axioms CoreInit.e8_high_rate_constant_ratio_lt_half
 #print axioms CoreInit.farkas_2d_infeasible
 #print axioms CoreInit.farkas_3d_cone_exclusion
 #print axioms CoreInit.farkas_infeasible_list

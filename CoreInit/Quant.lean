@@ -1,9 +1,9 @@
 /-
 SPDX-License-Identifier: Apache-2.0
 
-CoreInit.Quant — Constructive quantization, bit-packing capacity, spherical
-lattice shaping inequalities, Sterbenz/rounding error bounds, and universal
-Wishart ridge drift & spectral-conditioning laws.
+CoreInit.Quant — Constructive bit-packing capacity, rational constant
+inequalities for published lattice second moments, Sterbenz/rounding error
+bounds, and universal Wishart ridge drift & spectral-conditioning laws.
 
 Every theorem in this module depends on literally [] axioms and has zero dead
 hypotheses.
@@ -41,12 +41,20 @@ theorem pack5_waste_and_e8_full_byte :
     3 ^ 5 = 243 ∧ 2 ^ 8 = 256 ∧ 256 - 243 = 13 ∧ 240 + 16 = 256 :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-! ## Part 2: Exact Lattice Shaping & Rate-Distortion Bounds (`E8` vs `D4` vs `Z^n`) -/
+/-! ## Part 2: Exact Rational Constant Inequalities for Published Lattice Second Moments
 
-/-- Squared normalized second-moment hierarchy `G(E8)^2 < G(D4)^2 < G(Z^n)^2`:
+These theorems certify only exact rational inequalities among the published normalized
+second-moment constants (`G(E8) = 929/12960`, `G(D4)^2 = 169/28800`, `G(Z^n) = 1/12`;
+Conway & Sloane, *IEEE Trans. Inform. Theory* 28(2), 1982, Table I). No quantizer,
+source distribution, asymptotic/high-rate limit theorem, or measured MSE is formalised
+in Lean. -/
+
+/-- Exact rational ordering of the published squared normalized second-moment constants
+    `G(E8)^2 < G(D4)^2 < G(Z^n)^2` (Conway & Sloane 1982, Table I):
     - `G(E8) = 929 / 12960`  -> `G(E8)^2 = 863041 / 167961600`
     - `G(D4)^2 = 169 / 28800`
-    - `G(Z^n)^2 = 1 / 144`. -/
+    - `G(Z^n)^2 = 1 / 144`.
+    Proves only the `RatQ` ordering of these three rational constants. -/
 theorem lattice_shaping_hierarchy_exact :
     let gE8Sq : RatQ := ⟨863041, 167961600, zpos_of_nat_succ 167961599⟩
     let gD4Sq : RatQ := ⟨169, 28800, zpos_of_nat_succ 28799⟩
@@ -54,9 +62,21 @@ theorem lattice_shaping_hierarchy_exact :
     RatQ.lt gE8Sq gD4Sq ∧ RatQ.lt gD4Sq gZSq := by
   exact ⟨Int.NonNeg.mk 3529929599, Int.NonNeg.mk 4463⟩
 
-/-- Exact `2.00 bpw` `E8` rate-distortion MSE ratio relative to ternary hypercube:
-    `(9/16) * (929/1080) = 929/1920 < 1/2` (strictly greater than 50% MSE reduction). -/
-theorem e8_2bpw_mse_ratio_lt_half :
+/-- Numerical constant witness `929/1920 < 1/2`.
+
+    Scope: the Lean kernel proves only this literal `RatQ` inequality; it contains no
+    quantizer, source distribution, asymptotic/high-rate premise, or measured MSE.
+
+    Separately stated external model bridge (not formalised here): under the high-rate
+    uniform-density lattice quantization approximation `D(Λ) ≈ G(Λ) · V^(2/n)` with
+    `V^(2/n) ∝ 2^(-2R)` (Bennett 1948; Gersho 1979; Conway & Sloane 1982, Table I),
+    combining the cell-volume rate factor `(3/4)^2 = 9/16` (comparing 4-level/dim vs
+    3-level/dim scaling) with the published normalized second-moment ratio
+    `G(E8) / G(Z^n) = (929/12960) / (1/12) = 929/1080` produces the model constant
+    `(9/16) * (929/1080) = 929/1920 < 1/2`. This theorem is therefore a numerical
+    witness for that constant under those external model assumptions, not an
+    unconditional 2-bpw `E8` error-reduction proof. -/
+theorem e8_high_rate_constant_ratio_lt_half :
     RatQ.lt ⟨929, 1920, zpos_of_nat_succ 1919⟩ ⟨1, 2, zpos_of_nat_succ 1⟩ :=
   Int.NonNeg.mk 61
 

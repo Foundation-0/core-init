@@ -10,7 +10,7 @@ flowchart LR
     I --> R["CoreInit.RatExact<br/>Unquotiented RatQ & mediants"]
     I --> L["CoreInit.LinAlg<br/>Vec2/Vec3, Mat2/Mat3, Schur & Wishart"]
     L --> F["CoreInit.Farkas<br/>Farkas cones, Hankel & lumpability"]
-    R --> Q["CoreInit.Quant<br/>Bit-packing, E8/D4 shaping & R_drift"]
+    R --> Q["CoreInit.Quant<br/>Bit-packing, constant bounds & R_drift"]
     N --> P["CoreInit.PrintAxioms<br/>234/234 literal [] axioms"]
     F --> P
     Q --> P
@@ -27,7 +27,7 @@ All six library modules compile under `-DwarningAsError=true` with zero Mathlib 
 | `CoreInit.RatExact` | Unquotiented exact rationals (`RatQ` with `0 < den`), cross-multiplied `eq`/`le`/`lt`, ring laws, scaling invariance, and Stern–Brocot mediant interpolation | Cross-multiplied exact-$\mathbb{Q}$ & Farey/Brocot bounds | `[]` |
 | `CoreInit.LinAlg` | `Vec2`/`Vec3`/`Mat2`/`Mat3`, exact dot products, 2D/3D Lagrange & Cauchy–Schwarz, multiplicative `det`, unimodular closure, 2×2 Schur PSD criterion, 2×2/3×3 Wishart SPD bounds, planar Cayley–Menger | Small-dim Gram, Schur, unimodular & Cayley–Menger cores | `[]` |
 | `CoreInit.Farkas` | Constructive Farkas infeasibility certificates (`List`, 2D, 3D), 2-point Hankel/Stieltjes moment positivity, and inhomogeneous coarse-graining lumpability telescope inequality | Positivity-cone, Hankel & RG/Markov telescope bounds | `[]` |
-| `CoreInit.Quant` | 5-trit vs 256-state byte packing, exact $G(E_8)^2 < G(D_4)^2 < G(\mathbb{Z}^n)^2$ shaping and `929/1920 < 1/2` rate-distortion inequalities, Sterbenz window & rounding bounds, universal Wishart drift $R_{\mathrm{drift}}(\theta, a)$ & tightened $\kappa$/contrast inequalities | Quantisation, Sterbenz, lattice & Wishart drift laws | `[]` |
+| `CoreInit.Quant` | 5-trit vs 256-state byte packing, exact rational constant inequalities for published lattice second moments ($G(E_8)^2 < G(D_4)^2 < G(\mathbb{Z}^n)^2$ and the numerical witness `929/1920 < 1/2`, with the high-rate model bridge stated separately outside Lean), Sterbenz window & rounding bounds, universal Wishart drift $R_{\mathrm{drift}}(\theta, a)$ & tightened $\kappa$/contrast inequalities | Bit-packing, Sterbenz, rational constant & Wishart drift laws | `[]` |
 
 Live `Verge` kernel audit over compiled `CoreInit` (`.olean` environment, `LEAN_NUM_THREADS=1`):
 
